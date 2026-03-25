@@ -40,17 +40,17 @@
             eval "$(direnv hook bash)"
             direnv allow
 
-            echo "----------------------------------";
-            echo "                                  ";
-            echo "                        P O C U S ";
-            echo "                                  ";
-            echo " To start Tauri dev env:          ";
-            echo "   $ just start                   ";
-            echo "                                  ";
-            echo " To start Vite dev env:           ";
-            echo "   $ just dev                     ";
-            echo "                                  ";
-            echo "----------------------------------";
+            echo "┌───────────────────────────────────┐";
+            echo "│                                   │";
+            echo "│                         P O C U S │";
+            echo "│                                   │";
+            echo "├ To start Tauri dev env:           │";
+            echo "│    $ just start                   │";
+            echo "│                                   │";
+            echo "├ To start Vite dev env:            │";
+            echo "│    $ just dev                     │";
+            echo "│                                   │";
+            echo "└───────────────────────────────────┘";
           '';
         };
       }
