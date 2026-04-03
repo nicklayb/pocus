@@ -1,8 +1,14 @@
 import { useEffect } from "react";
 
+const toAnalogPayload = (x: Number, y: Number) => ({ x: Math.round(x * 10), y: Math.round(y * 10) })
+
 export const JOYSTICK_EVENT = 'joystickEvent'
+export const JOYSTICK_ANALOG_EVENT = 'joystickAnalogEvent'
+export const JOYSTICK_BUTTON_EVENT = 'joystickButtonEvent'
 
 const ANALOGS = ['left', 'right']
+
+const ANALOG_THRESHOLD = 0.8
 
 const AXES_MAPPING = [
   ['left', 'x'],
@@ -11,15 +17,38 @@ const AXES_MAPPING = [
   ['right', 'y']
 ]
 
-const BUTTONS = ['a', 'b', 'y', 'x', 'l1', 'r1', 'unknown1', 'unknown2', 'start', 'select', 'r3', 'l3', 'digital_up', 'digital_down', 'digital_left', 'digital_right', 'home'];
+export const BUTTONS = {
+  A: 'a',
+  B: 'b',
+  Y: 'y',
+  X: 'x',
+  L1: 'l1',
+  R1: 'r1',
+  L2: 'l2',
+  R2: 'r2',
+  START: 'start',
+  SELECT: 'select',
+  R3: 'r3',
+  L3: 'l3',
+  DPAD_UP: 'digital_up',
+  DPAD_DOWN: 'digital_down',
+  DPAD_LEFT: 'digital_left',
+  DPAD_RIGHT: 'digital_right',
+  HOME: 'home'
+}
+
+const BUTTON_LIST = [BUTTONS.A, BUTTONS.B, BUTTONS.Y, BUTTONS.X, BUTTONS.L1, BUTTONS.R1, BUTTONS.L2, BUTTONS.R2, BUTTONS.START, BUTTONS.SELECT, BUTTONS.R3, BUTTONS.L3, BUTTONS.DPAD_UP, BUTTONS.DPAD_DOWN, BUTTONS.DPAD_LEFT, BUTTONS.DPAD_RIGHT, BUTTONS.HOME];
 
 const EMPTY_MAPPING = {
-  ...ANALOGS.reduce((acc, analog) => ({ ...acc, [analog]: { x: 0, y: 0 } }), {}),
-  ...BUTTONS.reduce((acc, button) => ({ ...acc, [button]: false }), {})
+  ...ANALOGS.reduce((acc, analog) => ({ ...acc, [analog]: toAnalogPayload(0, 0) }), {}),
+  ...BUTTON_LIST.reduce((acc, button) => ({ ...acc, [button]: false }), {})
 }
 
 class Controller {
-  constructor(index) {
+  private index;
+  private mapping;
+
+  constructor(index: Number) {
     this.index = index;
     this.mapping = EMPTY_MAPPING
   }
@@ -40,15 +69,15 @@ class Controller {
         const newValue = axes[axeIndex]
 
         if (previousValue != newValue) {
-          this.emitEvent({
+          this.emitEvent(JOYSTICK_ANALOG_EVENT, {
             stick,
             axe,
             x: axes == 'x' ? newValue : this.mapping[stick].x,
             y: axes == 'y' ? newValue : this.mapping[stick].y
           })
-        }
 
-        this.mapping[stick][axe] = newValue
+          this.mapping[stick][axe] = newValue
+        }
       }
     }
   }
@@ -56,19 +85,22 @@ class Controller {
   updateButtons(gamepad) {
     const buttons = gamepad.buttons
     for (const buttonIndex in buttons) {
-      const buttonKey = BUTTONS[buttonIndex]
+      const buttonKey = BUTTON_LIST[buttonIndex]
+
       const previousValue = this.mapping[buttonKey];
       const newValue = buttons[buttonIndex].pressed;
 
       if (previousValue != newValue) {
-        this.emitEvent({ button: buttonKey, value: newValue })
+        console.log(buttons[buttonIndex])
+        this.emitEvent(JOYSTICK_BUTTON_EVENT, { button: buttonKey, value: newValue })
       }
       this.mapping[buttonKey] = newValue;
     }
   }
 
-  emitEvent(data) {
-    const event = new CustomEvent(JOYSTICK_EVENT, { detail: { ...data, gamepadIndex: this.index } })
+  emitEvent(eventName, data) {
+    console.log("EMIT")
+    const event = new CustomEvent(eventName, { detail: { ...data, gamepadIndex: this.index } })
 
     window.dispatchEvent(event);
   }
