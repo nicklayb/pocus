@@ -14,6 +14,15 @@
       system:
       let
         pkgs = import nixpkgs { inherit system; };
+        linuxPackages = if pkgs.stdenv.isLinux then [ pkgs.ungoogled-chromium ] else [ ];
+        linuxText =
+          if pkgs.stdenv.isLinux then
+            ''
+              echo "│                                   │";
+              echo "│ Make sure to use chromium         │";
+            ''
+          else
+            "";
       in
       {
         devShells.default = pkgs.mkShell {
@@ -27,13 +36,16 @@
             nodejs_24
             nodePackages.npm
           ];
-          buildInputs = with pkgs; [
-            librsvg
-            webkitgtk_4_1
-            direnv
-            just
-            just-lsp
-          ];
+          buildInputs =
+            with pkgs;
+            [
+              librsvg
+              webkitgtk_4_1
+              direnv
+              just
+              just-lsp
+            ]
+            ++ linuxPackages;
 
           shellHook = ''
             export XDG_DATA_DIRS="$GSETTINGS_SCHEMAS_PATH"
@@ -49,6 +61,7 @@
             echo "│                                   │";
             echo "├ To start Vite dev env:            │";
             echo "│    $ just dev                     │";
+            ${linuxText}
             echo "│                                   │";
             echo "└───────────────────────────────────┘";
           '';
